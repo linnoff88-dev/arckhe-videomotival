@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "videomotival/1.0 (+local pipeline)"
+USER_AGENT = "arckhe-videomotival/1.0 (+local pipeline)"
 
 
 class PipelineError(RuntimeError):

@@ -4,7 +4,7 @@
 
 ## 📖 User Guide
 
-Complete guide (landing page + step-by-step instructions): **https://linnoff88-dev.github.io/arckhe-/guia/en/**
+Complete guide (landing page + step-by-step instructions): **https://linnoff88-dev.github.io/arckhe-videomotival/guia/en/**
 
 Automated motivational channel, zero cost, running locally:
 
@@ -42,7 +42,7 @@ python3 -m videomotival check        # checks everything without printing secret
 ```bash
 # 1–3. topic → script + scenes (pauses for review)
 python3 -m videomotival create --topic "Stop waiting for motivation" --duration 75
-#    → ~/projetos/output/videomotival/<run-id>/work/{story.md,transcript.md,scenes.json}
+#    → ~/projetos/output/arckhe-videomotival/<run-id>/work/{story.md,transcript.md,scenes.json}
 
 # 4–5. narration per scene (001.mp3, 002.mp3…) + ffprobe measurement
 python3 -m videomotival tts --run <run-id>
@@ -64,7 +64,7 @@ Each step skips what already exists; `--force` reruns it.
 ## Structure of a Run
 
 ```
-~/projetos/output/videomotival/<timestamp>-<slug>/
+~/projetos/output/arckhe-videomotival/<timestamp>-<slug>/
 ├── metadata.json        state (status, progress, error) — the web app reads this
 ├── manifest.json        verified result (1920x1080, duration, scenes)
 ├── final.mp4
@@ -83,7 +83,7 @@ Each step skips what already exists; `--force` reruns it.
 - **Scene 1 title**: rendered by ffmpeg from a Pillow PNG (exact text), not requested from the
   image generator (flux is weak with lettering; ffmpeg 6.1 drawtext clips accents).
 - **Duration gate**: `DURATION_GATE=warn` by default (the tutorial refuses to render outside ±8 %).
-  Measured wpm is saved to `output/videomotival/calibration.json` and feeds back into the scriptwriter.
+  Measured wpm is saved to `output/arckhe-videomotival/calibration.json` and feeds back into the scriptwriter.
 - **Language**: `pt` by default; `--lang en` reproduces the tutorial.
 - **Breathing room**: 0.45 s of silence at the end of each narration (`AUDIO_PAD_SECONDS`).
 - **Background music** is optional in assembly (`--music`, approx. -18 dB, fade).
@@ -95,4 +95,4 @@ Process environment variables take precedence over the file.
 
 ## Version
 
-`videomotival/__init__.py` → `1.0.0`.
+`arckhe-videomotival/__init__.py` → `1.0.0`.

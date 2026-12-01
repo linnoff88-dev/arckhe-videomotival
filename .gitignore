@@ -8,8 +8,8 @@ dist/
 *.mp4
 *.mp3
 *.wav
-*.png
-!docs/**/*.png
+# *.png
+!docs/**/# *.png
 !guia/assets/*
 !capa/capa.png
 .DS_Store

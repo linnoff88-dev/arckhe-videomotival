@@ -6,7 +6,7 @@ description: Cria um vídeo motivacional ilustrado 16:9 completo (história orig
 # motivational-story-video (videomotival)
 
 Versêo Claude Code do tutorial "Motivational YouTube Channel Automation". O pipeline
-determinístico vive em `videomotival/` deste projeto; esta skill só orquestra.
+determinístico vive em `arckhe-videomotival/` deste projeto; esta skill só orquestra.
 
 Entradas normais: **tema** e **duraçêo alvo** (segundos ou "75s", "1m30"). Idioma padrêo `pt`.
 Nêo faça perguntas extras — escolhas criativas sêo suas.
@@ -27,7 +27,7 @@ Nêo caia para provedor pago sem perguntar.
    ```bash
    python3 -m videomotival create --topic "<tema>" --duration <segundos> --lang pt
    ```
-   O comando imprime a pasta da corrida em `~/projetos/output/videomotival/<run-id>/`.
+   O comando imprime a pasta da corrida em `~/projetos/output/arckhe-videomotival/<run-id>/`.
 2. Ler `work/scenes.json` e `work/story.md`. Revise você mesmo: arco em 6 movimentos
    (gancho humano → obstáculo → escalada → virada por escolha e açêo → progresso concreto → insight final),
    narrações autocontidas, nenhuma cena pedindo texto na imagem.
@@ -65,7 +65,7 @@ python3 -m videomotival create --topic "<tema>" --duration <s> --story-provider 
 Escreva `work/scenes.json` no formato de `templates/scenes.template.json` (campos por cena:
 `scene_number`, `narration`, `visual_description`, `composition`), depois
 `python3 -m videomotival plan --run <run-id>` (recompõe prompts e gera story/transcript) e siga do passo 3.
-Ritmo: ~140–150 palavras/min em pt com a voz `rachel` (`~/projetos/output/videomotival/calibration.json`
+Ritmo: ~140–150 palavras/min em pt com a voz `rachel` (`~/projetos/output/arckhe-videomotival/calibration.json`
 guarda o wpm medido nas corridas anteriores). Cenas de 8–14 s.
 
 ## Regras visuais inegociáveis

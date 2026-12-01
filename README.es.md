@@ -4,7 +4,7 @@
 
 ## 📖 Guía de uso
 
-Guía completa (landing + paso a paso): **https://linnoff88-dev.github.io/arckhe-/guia/es/**
+Guía completa (landing + paso a paso): **https://linnoff88-dev.github.io/arckhe-videomotival/guia/es/**
 
 Canal motivacional automatizado, con costo cero y ejecución local:
 
@@ -42,7 +42,7 @@ python3 -m videomotival check        # comprueba todo sin imprimir secretos
 ```bash
 # 1–3. tema → guion + escenas (se detiene para revisión)
 python3 -m videomotival create --topic "Deja de esperar la motivación" --duration 75
-#    → ~/projetos/output/videomotival/<run-id>/work/{story.md,transcript.md,scenes.json}
+#    → ~/projetos/output/arckhe-videomotival/<run-id>/work/{story.md,transcript.md,scenes.json}
 
 # 4–5. narración por escena (001.mp3, 002.mp3…) + medición con ffprobe
 python3 -m videomotival tts --run <run-id>
@@ -64,7 +64,7 @@ Cada etapa omite lo que ya existe; `--force` lo rehace.
 ## Estructura de una ejecución
 
 ```
-~/projetos/output/videomotival/<timestamp>-<slug>/
+~/projetos/output/arckhe-videomotival/<timestamp>-<slug>/
 ├── metadata.json        estado (status, progreso, error) — la web lo lee desde aquí
 ├── manifest.json        resultado verificado (1920x1080, duración, escenas)
 ├── final.mp4
@@ -83,7 +83,7 @@ Cada etapa omite lo que ya existe; `--force` lo rehace.
 - **Título de la escena 1**: lo graba ffmpeg a partir de un PNG de Pillow (texto exacto); no se le pide al
   generador de imágenes (flux es débil con las letras; drawtext de ffmpeg 6.1 corta los acentos).
 - **Umbral de duración**: `DURATION_GATE=warn` por defecto (el tutorial se niega a renderizar fuera de ±8 %).
-  El wpm medido se guarda en `output/videomotival/calibration.json` y retroalimenta al guionista.
+  El wpm medido se guarda en `output/arckhe-videomotival/calibration.json` y retroalimenta al guionista.
 - **Idioma**: `pt` por defecto; `--lang en` reproduce el tutorial.
 - **Pausa**: 0,45 s de silencio al final de cada narración (`AUDIO_PAD_SECONDS`).
 - **Música de fondo** opcional en el montaje (`--music`, aprox. -18 dB, fade).
@@ -95,4 +95,4 @@ Las variables de entorno del proceso prevalecen sobre el archivo.
 
 ## Versión
 
-`videomotival/__init__.py` → `1.0.0`.
+`arckhe-videomotival/__init__.py` → `1.0.0`.
