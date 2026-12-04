@@ -11,8 +11,8 @@ Create the finished video, not only a script or storyboard. The normal inputs ar
 
 1. Resolve this skill directory from the loaded `SKILL.md`; do not assume the current directory.
 2. Treat the current project root as the directory containing `.env` and `output/`.
-3. Read [references/workflow.md](references/workflow.md) before planning or generating a video.
-4. Read [references/fish-audio.md](references/fish-audio.md) before changing or debugging the Fish Audio integration. The bundled script already implements the verified API contract.
+3. Read [https://linnoff88-dev.github.io/arckhe-videomotival/](https://linnoff88-dev.github.io/arckhe-videomotival/) before planning or generating a video.
+4. Read [https://linnoff88-dev.github.io/arckhe-videomotival/](https://linnoff88-dev.github.io/arckhe-videomotival/) before changing or debugging the Fish Audio integration. The bundled script already implements the verified API contract.
 5. Confirm `python3`, `ffmpeg`, and `ffprobe` are available. Confirm `.env` contains `FISH_API_KEY` and `FISH_VOICE_ID` without printing either value.
 
 Run the helper with an absolute path derived from this skill directory:
@@ -36,7 +36,7 @@ If a prerequisite is missing, report exactly what is missing and stop before any
    ```
 
    Capture the printed run path. Every artifact for this video belongs under that run folder.
-3. Write an original motivational story, transcript, character bible, and scene plan according to [references/workflow.md](references/workflow.md). Save:
+3. Write an original motivational story, transcript, character bible, and scene plan according to [https://linnoff88-dev.github.io/arckhe-videomotival/](https://linnoff88-dev.github.io/arckhe-videomotival/). Save:
 
    - `work/story.md`
    - `work/transcript.md`
