@@ -1,180 +1,38 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>videomotival</title>
-<style>
-  :root {
-    --ink: #141311;
-    --ink-2: #1d1b18;
-    --ink-3: #2a2723;
-    --line: #38342e;
-    --paper: #f3efe6;
-    --paper-2: #e6e0d3;
-    --mute: #9a927f;
-    --ochre: #c98b3a;
-    --ochre-2: #e0a656;
-    --ok: #7fae6a;
-    --bad: #d46b5c;
-    --radius: 6px;
-    font-family: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--ink); color: var(--paper); }
-  body { font-size: 15px; line-height: 1.45; min-height: 100vh; }
-  a { color: var(--ochre-2); }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 1px solid var(--line); background: var(--ink-3); color: var(--paper); padding: 8px 14px; border-radius: var(--radius); }
-  button:hover { border-color: var(--ochre); }
-  button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
-  button.primary { background: var(--ochre); color: var(--ink); border-color: var(--ochre); font-weight: 600; }
-  button.primary:hover { background: var(--ochre-2); }
-  button.small { padding: 4px 10px; font-size: 13px; }
-  input, select, textarea { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; width: 100%; }
-  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--ochre); outline-offset: 1px; }
-  textarea { resize: vertical; min-height: 64px; }
-  label { display: block; font-size: 13px; color: var(--mute); margin: 10px 0 4px; }
-
-  .app { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
-  .rail { border-right: 1px solid var(--line); padding: 22px 20px; background: var(--ink-2); overflow-y: auto; }
-  .main { padding: 26px 32px 60px; max-width: 1240px; }
-  h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: .01em; }
-  h1 small { color: var(--mute); font-weight: 400; font-size: 13px; margin-left: 8px; }
-  .tagline { color: var(--mute); font-size: 13px; margin: 0 0 20px; }
-  .row { display: flex; gap: 10px; }
-  .row > * { flex: 1; }
-  .hint { color: var(--mute); font-size: 12px; margin-top: 4px; }
-  .env { margin-top: 18px; font-size: 12px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 12px; }
-  .env .bad { color: var(--bad); }
-  .env .ok { color: var(--ok); }
-
-  .runs { margin-top: 24px; }
-  .runs h2 { font-size: 13px; color: var(--mute); font-weight: 500; margin: 0 0 8px; }
-  .run-item { display: block; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; padding: 8px 10px; margin-bottom: 4px; border-radius: var(--radius); }
-  .run-item:hover { background: var(--ink-3); }
-  .run-item.active { background: var(--ink-3); border-color: var(--ochre); }
-  .run-item .t { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .run-item .s { display: block; font-size: 12px; color: var(--mute); }
-
-  .empty { color: var(--mute); padding: 80px 0; text-align: center; }
-  .empty b { color: var(--paper); display: block; font-size: 20px; margin-bottom: 6px; }
-
-  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .head h2 { font-size: 26px; margin: 0; line-height: 1.15; }
-  .head .meta { color: var(--mute); font-size: 13px; margin-top: 6px; }
-  .stages { display: flex; gap: 6px; margin: 22px 0 8px; flex-wrap: wrap; }
-  .stage { flex: 1; min-width: 150px; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--ink-2); }
-  .stage .n { font-size: 12px; color: var(--mute); }
-  .stage .v { font-weight: 600; margin-top: 2px; }
-  .stage.done { border-color: var(--ok); }
-  .stage.live { border-color: var(--ochre); box-shadow: inset 0 0 0 1px var(--ochre); }
-  .stage.live .v::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ochre); margin-left: 8px; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity: .2; } }
-  @media (prefers-reduced-motion: reduce) { .stage.live .v::after { animation: none; } }
-  .stage.fail { border-color: var(--bad); }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 20px; align-items: center; }
-  .error { background: #3a1f1b; border: 1px solid var(--bad); color: #f2c9c2; padding: 10px 14px; border-radius: var(--radius); margin: 12px 0; white-space: pre-wrap; }
-
-  .final { margin: 8px 0 26px; }
-  .final video { width: 100%; max-height: 560px; background: #000; border-radius: var(--radius); border: 1px solid var(--line); }
-  .final .paths { font-size: 12px; color: var(--mute); margin-top: 6px; word-break: break-all; }
-
-  .bible { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 18px; }
-  .bible label { margin-top: 0; }
-
-  .scene { display: grid; grid-template-columns: 380px 1fr; gap: 18px; background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
-  .scene .img { position: relative; aspect-ratio: 16/9; background: var(--paper-2); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8a8171; font-size: 13px; }
-  .scene .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .scene .num { position: absolute; top: 8px; left: 8px; background: var(--ink); color: var(--paper); font-size: 12px; padding: 2px 8px; border-radius: 3px; }
-  .scene .dur { position: absolute; bottom: 8px; right: 8px; background: rgba(20,19,17,.8); color: var(--paper); font-size: 12px; padding: 2px 8px; border-radius: 3px; }
-  .scene label { color: #6f675a; margin-top: 8px; }
-  .scene textarea, .scene input { background: #fff; border-color: #d8d1c2; color: var(--ink); }
-  .scene audio { width: 100%; margin-top: 8px; height: 34px; }
-  .scene .tools { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-  .scene .tools button { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .scene .tools button:hover { background: var(--ink-3); }
-  .scene .tools .seed { font-size: 12px; color: #8a8171; }
-
-  details.log { margin-top: 24px; color: var(--mute); }
-  details.log pre { background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; font-size: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; color: var(--paper); }
-  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--ochre); color: var(--ink); padding: 10px 16px; border-radius: var(--radius); font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  .toast.show { opacity: 1; }
-
-  @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; }
-    .rail { border-right: 0; border-bottom: 1px solid var(--line); }
-    .main { padding: 18px 16px 60px; }
-    .scene { grid-template-columns: 1fr; }
-  }
-</style>
-</head>
-<body>
-<div class="app">
-  <aside class="rail">
-    <h1>videomotival <small id="ver"></small></h1>
-    <p class="tagline">Um tema vira história, voz, ilustrações e MP4.</p>
-
-    <form id="create" autocomplete="off">
-      <label for="topic">Tema do vídeo</label>
-      <input id="topic" required placeholder="Ex.: Pare de esperar a motivaçêo">
-      <div class="row">
-        <div>
-          <label for="duration">Duraçêo alvo (s)</label>
-          <input id="duration" type="number" min="15" max="900" value="75">
-        </div>
-        <div>
-          <label for="lang">Idioma</label>
-          <select id="lang">
-            <option value="pt">português</option>
-            <option value="en">English</option>
-            <option value="es">español</option>
-          </select>
-        </div>
-      </div>
-      <label for="voice">Voz</label>
-      <select id="voice"></select>
-      <label for="story_provider">Roteirista (LLM)</label>
-      <select id="story_provider">
-        <option value="">automático (openrouter → groq → ollama)</option>
-        <option value="openrouter">openrouter</option>
-        <option value="groq">groq</option>
-        <option value="ollama">ollama (local)</option>
-      </select>
-      <label for="extra">Instruções extras para a história (opcional)</label>
-      <textarea id="extra" rows="2" placeholder="Ex.: protagonista mulher, tom leve, terminar com uma pergunta"></textarea>
-      <label for="gate">Duraçêo fora da tolerância</label>
-      <select id="gate">
-        <option value="warn">só avisar e seguir</option>
-        <option value="strict">bloquear o render (como no tutorial)</option>
-      </select>
-      <div class="row" style="margin-top:16px">
-        <button type="submit" class="primary" id="btn-plan">Gerar roteiro e revisar</button>
-        <button type="button" id="btn-auto">Fazer o vídeo inteiro</button>
-      </div>
-      <p class="hint">"Gerar roteiro" para no plano para você revisar cenas antes de gastar GPU. "Vídeo inteiro" roda tudo sem parar.</p>
-    </form>
-
-    <div class="env" id="env">verificando ambiente…</div>
-
-    <div class="runs">
-      <h2>Vídeos</h2>
-      <div id="runs"></div>
-    </div>
-  </aside>
-
-  <main class="main" id="main">
-    <div class="empty"><b>Nenhum vídeo aberto</b>Crie um tema à esquerda ou escolha um vídeo da lista.</div>
-  </main>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-const $ = (s, el = document) => el.querySelector(s);
+<!doctype html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
+    }
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>videomotival</title> <style>:root{--ink:#141311;--ink-2:#1d1b18;--ink-3:#2a2723;--line:#38342e;--paper:#f3efe6;--paper-2:#e6e0d3;--mute:#9a927f;--ochre:#c98b3a;--ochre-2:#e0a656;--ok:#7fae6a;--bad:#d46b5c;--radius:6px;font-family:"Source Sans 3","Segoe UI","Helvetica Neue",Arial,sans-serif}*{box-sizing:border-box}body,html{margin:0;background:var(--ink);color:var(--paper)}body{font-size:15px;line-height:1.45;min-height:100vh}a{color:var(--ochre-2)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--ink-3);color:var(--paper);padding:8px 14px;border-radius:var(--radius)}button:hover{border-color:var(--ochre)}button:disabled{opacity:.45;cursor:default;border-color:var(--line)}button.primary{background:var(--ochre);color:var(--ink);border-color:var(--ochre);font-weight:600}button.primary:hover{background:var(--ochre-2)}button.small{padding:4px 10px;font-size:13px}input,select,textarea{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;width:100%}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--ochre);outline-offset:1px}textarea{resize:vertical;min-height:64px}label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}.rail{border-right:1px solid var(--line);padding:22px 20px;background:var(--ink-2);overflow-y:auto}.main{padding:26px 32px 60px;max-width:1240px}h1{font-size:22px;margin:0 0 2px;letter-spacing:.01em}h1 small{color:var(--mute);font-weight:400;font-size:13px;margin-left:8px}.tagline{color:var(--mute);font-size:13px;margin:0 0 20px}.row{display:flex;gap:10px}.row>*{flex:1}.hint{color:var(--mute);font-size:12px;margin-top:4px}.env{margin-top:18px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}.env .bad{color:var(--bad)}.env .ok{color:var(--ok)}.runs{margin-top:24px}.runs h2{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 8px}.run-item{display:block;width:100%;text-align:left;background:0 0;border:1px solid transparent;padding:8px 10px;margin-bottom:4px;border-radius:var(--radius)}.run-item:hover{background:var(--ink-3)}.run-item.active{background:var(--ink-3);border-color:var(--ochre)}.run-item .t{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.run-item .s{display:block;font-size:12px;color:var(--mute)}.empty{color:var(--mute);padding:80px 0;text-align:center}.empty b{color:var(--paper);display:block;font-size:20px;margin-bottom:6px}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}.head h2{font-size:26px;margin:0;line-height:1.15}.head .meta{color:var(--mute);font-size:13px;margin-top:6px}.stages{display:flex;gap:6px;margin:22px 0 8px;flex-wrap:wrap}.stage{flex:1;min-width:150px;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--ink-2)}.stage .n{font-size:12px;color:var(--mute)}.stage .v{font-weight:600;margin-top:2px}.stage.done{border-color:var(--ok)}.stage.live{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}.stage.live .v::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ochre);margin-left:8px;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.2}}@media (prefers-reduced-motion:reduce){.stage.live .v::after{animation:none}}.stage.fail{border-color:var(--bad)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px;align-items:center}.error{background:#3a1f1b;border:1px solid var(--bad);color:#f2c9c2;padding:10px 14px;border-radius:var(--radius);margin:12px 0;white-space:pre-wrap}.final{margin:8px 0 26px}.final video{width:100%;max-height:560px;background:#000;border-radius:var(--radius);border:1px solid var(--line)}.final .paths{font-size:12px;color:var(--mute);margin-top:6px;word-break:break-all}.bible{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:18px}.bible label{margin-top:0}.scene{display:grid;grid-template-columns:380px 1fr;gap:18px;background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:14px;margin-bottom:14px}.scene .img{position:relative;aspect-ratio:16/9;background:var(--paper-2);border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a8171;font-size:13px}.scene .img img{width:100%;height:100%;object-fit:cover;display:block}.scene .num{position:absolute;top:8px;left:8px;background:var(--ink);color:var(--paper);font-size:12px;padding:2px 8px;border-radius:3px}.scene .dur{position:absolute;bottom:8px;right:8px;background:rgba(20,19,17,.8);color:var(--paper);font-size:12px;padding:2px 8px;border-radius:3px}.scene label{color:#6f675a;margin-top:8px}.scene input,.scene textarea{background:#fff;border-color:#d8d1c2;color:var(--ink)}.scene audio{width:100%;margin-top:8px;height:34px}.scene .tools{display:flex;gap:8px;margin-top:10px;align-items:center}.scene .tools button{background:var(--ink);color:var(--paper);border-color:var(--ink)}.scene .tools button:hover{background:var(--ink-3)}.scene .tools .seed{font-size:12px;color:#8a8171}details.log{margin-top:24px;color:var(--mute)}details.log pre{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;font-size:12px;max-height:320px;overflow:auto;white-space:pre-wrap;color:var(--paper)}.toast{position:fixed;bottom:18px;right:18px;background:var(--ochre);color:var(--ink);padding:10px 16px;border-radius:var(--radius);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}@media (max-width:900px){.app{grid-template-columns:1fr}.rail{border-right:0;border-bottom:1px solid var(--line)}.main{padding:18px 16px 60px}.scene{grid-template-columns:1fr}}/* arckhe-reading-controls */html[data-theme=papel]{--bg:#F6F1E7;--bg2:#EFE8D8;--panel:#FFFFFF;--ink:#2A2620;--ink-soft:#463F33;--muted:#736A58;--faint:#9A9182;--line:#E4DAC7;--line2:#D7CBB2;--accent:#6C67BD;--accent-ink:#FFFFFF;--warm:#AA85B1}html[data-theme=sepia]{--bg:#ECE0C9;--bg2:#E4D6BB;--panel:#F5ECD7;--ink:#43331F;--ink-soft:#5A4A34;--muted:#7C6A50;--faint:#9C8A6C;--line:#D8C8A9;--line2:#C9B792;--accent:#6C67BD;--accent-ink:#FFFFFF;--warm:#AA85B1}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-line-width="62"],html[data-line-width=estreito] .wrap{max-width:920px}html[data-line-width="70"],html[data-line-width=largo] .wrap{max-width:1240px}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="app"> <aside class="rail"> <h1>videomotival <small id="ver"></small></h1> <p class="tagline">Um tema vira história, voz, ilustrações e MP4.</p> <form id="create" autocomplete="off"> <label for="topic">Tema do vídeo</label> <input id="topic" required placeholder="Ex.: Pare de esperar a motivação"> <div class="row"> <div> <label for="duration">Duração alvo (s)</label> <input id="duration" type="number" min="15" max="900" value="75"> </div> <div> <label for="lang">Idioma</label> <select id="lang"> <option value="pt">português</option> <option value="en">English</option> <option value="es">español</option> </select> </div> </div> <label for="voice">Voz</label> <select id="voice"></select> <label for="story_provider">Roteirista (LLM)</label> <select id="story_provider"> <option value="">automático (openrouter → groq → ollama)</option> <option value="openrouter">openrouter</option> <option value="groq">groq</option> <option value="ollama">ollama (local)</option> </select> <label for="extra">Instruções extras para a história (opcional)</label> <textarea id="extra" rows="2" placeholder="Ex.: protagonista mulher, tom leve, terminar com uma pergunta"></textarea> <label for="gate">Duração fora da tolerância</label> <select id="gate"> <option value="warn">só avisar e seguir</option> <option value="strict">bloquear o render (como no tutorial)</option> </select> <div class="row" style="margin-top:16px"> <button type="submit" class="primary" id="btn-plan">Gerar roteiro e revisar</button> <button type="button" id="btn-auto">Fazer o vídeo inteiro</button> </div> <p class="hint">"Gerar roteiro" para no plano para você revisar cenas antes de gastar GPU. "Vídeo inteiro" roda tudo sem parar.</p> </form> <div class="env" id="env">verificando ambiente…</div> <div class="runs"> <h2>Vídeos</h2> <div id="runs"></div> </div> </aside> <main class="main" id="main"> <div class="empty"><b>Nenhum vídeo aberto</b>Crie um tema à esquerda ou escolha um vídeo da lista.</div> </main> </div> <div class="toast" id="toast"></div> <script> const $ = (s, el = document) => el.querySelector(s);
 const state = { runs: [], current: null, run: null, timer: null, dirty: false };
 const STAGE_LABELS = { plan: "Roteiro", tts: "Voz", images: "Ilustrações", render: "Render" };
-const STATUS_LABEL = { created: "criado", planning: "escrevendo…", review: "em revisêo", tts: "gerando voz…", images: "gerando imagens…", render: "renderizando…", done: "pronto", failed: "falhou" };
+const STATUS_LABEL = { created: "criado", planning: "escrevendo…", review: "em revisão", tts: "gerando voz…", images: "gerando imagens…", render: "renderizando…", done: "pronto", failed: "falhou" };
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
 async function api(path, opts = {}) {
@@ -249,7 +107,7 @@ function render(run) {
   const canTts = c.scenes > 0 && !busy, canImg = c.scenes > 0 && !busy, canRender = !busy && c.scenes > 0 && c.audio === c.scenes && c.images === c.scenes;
   const measured = run.measured_seconds ? `${run.measured_seconds.toFixed(1)} s medidos` : (run.estimated_seconds ? `~${run.estimated_seconds} s estimados` : "");
   const preserveScroll = main.scrollTop;
-  // nêo sobrescrever edições em andamento
+  // não sobrescrever edições em andamento
   if (state.dirty && !busy) { return; }
   main.innerHTML = `
     <div class="head">
@@ -266,7 +124,7 @@ function render(run) {
     </div>
     ${run.error ? `<div class="error">${esc(run.error)}</div>` : ""}
     <div class="stages">${Object.keys(STAGE_LABELS).map(k => `<div class="stage ${stageClass(run, k)}"><div class="n">${STAGE_LABELS[k]}</div><div class="v">${stageValue(run, k)}</div></div>`).join("")}</div>
-    ${run.final ? `<div class="final"><video controls preload="metadata" src="/api/runs/${encodeURIComponent(run.run_id)}/file/final.mp4?t=${encodeURIComponent(run.updated_at)}"></video><div class="paths">${esc(run.path)}/final.mp4 · <a href="/api/runs/${encodeURIComponent(run.run_id)}/file/final.mp4" download>baixar</a> · <a href="/api/runs/${encodeURIComponent(run.run_id)}/file/work/transcript.md" target="_blank">transcriçêo</a></div></div>` : ""}
+    ${run.final ? `<div class="final"><video controls preload="metadata" src="/api/runs/${encodeURIComponent(run.run_id)}/file/final.mp4?t=${encodeURIComponent(run.updated_at)}"></video><div class="paths">${esc(run.path)}/final.mp4 · <a href="/api/runs/${encodeURIComponent(run.run_id)}/file/final.mp4" download>baixar</a> · <a href="/api/runs/${encodeURIComponent(run.run_id)}/file/work/transcript.md" target="_blank">transcrição</a></div></div>` : ""}
     ${c.scenes ? `
       <div class="bible">
         <label for="f-title">Título (aparece na cena 1)</label>
@@ -275,7 +133,7 @@ function render(run) {
         <textarea id="f-bible" rows="3" ${busy ? "disabled" : ""}>${esc(run.plan.character_bible)}</textarea>
       </div>
       <div id="scenes">${run.scenes.map(s => sceneHtml(run, s, busy)).join("")}</div>
-      <div class="actions"><button id="a-save" class="primary" ${busy ? "disabled" : ""}>Salvar edições do roteiro</button><span class="hint">Depois de editar narraçêo, refaça a voz; depois de editar a descriçêo, refaça a imagem da cena.</span></div>
+      <div class="actions"><button id="a-save" class="primary" ${busy ? "disabled" : ""}>Salvar edições do roteiro</button><span class="hint">Depois de editar narração, refaça a voz; depois de editar a descrição, refaça a imagem da cena.</span></div>
     ` : (run.status === "planning" ? `<div class="empty"><b>Escrevendo a história…</b>o roteirista está montando as cenas.</div>` : "")}
     <details class="log"><summary>Log</summary><pre>${esc(run.log_tail)}</pre></details>
   `;
@@ -296,23 +154,23 @@ function sceneHtml(run, s, busy) {
   return `<div class="scene" data-n="${s.scene_number}">
     <div>
       <div class="img">
-        ${s.image ? `<img src="/api/runs/${id}/file/work/images/${n}.png?t=${stamp}" alt="cena ${s.scene_number}">` : "sem ilustraçêo ainda"}
+        ${s.image ? `<img src="/api/runs/${id}/file/work/images/${n}.png?t=${stamp}" alt="cena ${s.scene_number}">` : "sem ilustração ainda"}
         <span class="num">${s.scene_number}</span>
         ${s.duration_seconds ? `<span class="dur">${s.duration_seconds.toFixed(1)} s</span>` : ""}
       </div>
       ${s.audio ? `<audio controls preload="none" src="/api/runs/${id}/file/work/audio/${n}.mp3?t=${stamp}"></audio>` : ""}
       <div class="tools">
-        <button class="small" data-regen="${s.scene_number}" ${busy ? "disabled" : ""}>Nova ilustraçêo</button>
+        <button class="small" data-regen="${s.scene_number}" ${busy ? "disabled" : ""}>Nova ilustração</button>
         ${s.audio ? `<button class="small" data-retts="${s.scene_number}" ${busy ? "disabled" : ""}>Refazer voz</button>` : ""}
         <span class="seed">seed ${s.image_seed ?? run.plan.image_seed}</span>
       </div>
     </div>
     <div>
-      <label>Narraçêo</label>
+      <label>Narração</label>
       <textarea class="f-narr" rows="3" ${busy ? "disabled" : ""}>${esc(s.narration)}</textarea>
-      <label>Descriçêo da cena (para o gerador de imagem, em inglês)</label>
+      <label>Descrição da cena (para o gerador de imagem, em inglês)</label>
       <textarea class="f-comp" rows="3" ${busy ? "disabled" : ""}>${esc(s.composition || s.image_prompt)}</textarea>
-      <label>Nota para revisêo</label>
+      <label>Nota para revisão</label>
       <input class="f-vis" value="${esc(s.visual_description)}" ${busy ? "disabled" : ""}>
     </div>
   </div>`;
@@ -330,14 +188,14 @@ async function savePlan(silent = false) {
     state.dirty = false;
     if (!silent) toast("Roteiro salvo");
     await refresh(); loadRuns();
-  } catch (e) { alert("Nêo salvou: " + e.message); }
+  } catch (e) { alert("Não salvou: " + e.message); }
 }
 
 async function runStages(stages, force = false, only = null) {
   if (state.dirty) await savePlan(true);
   try {
     if (only) {
-      // refazer só uma cena: apaga o mp3 dela via regen de voz = force na etapa com filtro nêo exposto; usa force total na cena
+      // refazer só uma cena: apaga o mp3 dela via regen de voz = force na etapa com filtro não exposto; usa force total na cena
       await api(`/api/runs/${encodeURIComponent(state.current)}/run`, { method: "POST", body: JSON.stringify({ stages, force: true, only }) });
     } else {
       await api(`/api/runs/${encodeURIComponent(state.current)}/run`, { method: "POST", body: JSON.stringify({ stages, force }) });
@@ -349,7 +207,7 @@ async function runStages(stages, force = false, only = null) {
 
 async function regen(n) {
   if (state.dirty) await savePlan(true);
-  toast(`Gerando nova ilustraçêo da cena ${n}…`);
+  toast(`Gerando nova ilustração da cena ${n}…`);
   try {
     await api(`/api/runs/${encodeURIComponent(state.current)}/scenes/${n}/regen-image`, { method: "POST", body: JSON.stringify({}) });
     await refresh();
@@ -373,7 +231,45 @@ $("#create").addEventListener("submit", e => { e.preventDefault(); createRun(fal
 $("#btn-auto").addEventListener("click", () => createRun(true));
 
 loadConfig().catch(e => { $("#env").innerHTML = `<div class="bad">✗ ${esc(e.message)}</div>`; });
-loadRuns();
-</script>
-</body>
-</html>
+loadRuns(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
